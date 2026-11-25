@@ -124,6 +124,38 @@ html.tema-erp *::-webkit-scrollbar-thumb { background: #26404A; background-clip:
 html.tema-erp *::-webkit-scrollbar-thumb:hover { background: #5E7F86; background-clip: padding-box; }
 html.tema-erp ::selection { background: #2E6F73; color: #EADCC8; }
 
+/* Modo Daltonismo (rojo-verde: deuteranopía / protanopía): los indicadores bueno/malo pasan a la paleta segura Okabe-Ito
+   (azul #0072B2 = bien, naranja #D55E00 = mal, amarillo = atención). Se activa con la clase `modo-daltonismo` en <html> y se recuerda por navegador;
+   los íconos y el texto de cada estado se mantienen. */
+html.modo-daltonismo {
+  --c-ok: 0 114 178; --c-ok-bg: 219 236 247;
+  --c-warn: 138 104 0; --c-warn-bg: 250 240 190;
+  --c-crit: 213 94 0; --c-crit-bg: 252 230 212;
+}
+html.tema-erp.modo-daltonismo {
+  --c-ok: 86 180 233; --c-ok-bg: 13 40 62;
+  --c-warn: 240 228 66; --c-warn-bg: 58 52 10;
+  --c-crit: 240 130 50; --c-crit-bg: 62 32 10;
+}
+html.tema-erp.tema-claro.modo-daltonismo {
+  --c-ok: 0 114 178; --c-ok-bg: 219 236 247;
+  --c-warn: 138 104 0; --c-warn-bg: 250 240 190;
+  --c-crit: 196 85 0; --c-crit-bg: 252 230 212;
+}
+/* Colores rojo/verde escritos a mano en algunos componentes (etiquetas de estado, tarjetas de IVA, semáforo del simulador). */
+html.modo-daltonismo [data-tipo='success'] { background-color: rgb(var(--c-ok-bg)) !important; color: rgb(var(--c-ok)) !important; border-color: rgb(var(--c-ok)) !important; }
+html.modo-daltonismo [data-tipo='critical'] { background-color: rgb(var(--c-crit-bg)) !important; color: rgb(var(--c-crit)) !important; border-color: rgb(var(--c-crit)) !important; }
+html.modo-daltonismo [data-tipo='warning'] { background-color: rgb(var(--c-warn-bg)) !important; color: rgb(var(--c-warn)) !important; border-color: rgb(var(--c-warn)) !important; }
+html.modo-daltonismo .bg-red-500 { background-color: #D55E00; }
+html.modo-daltonismo .text-red-400, html.modo-daltonismo .text-red-300 { color: #F28A3C; }
+html.modo-daltonismo .bg-red-500\/20 { background-color: rgb(213 94 0 / 0.2); }
+html.modo-daltonismo .bg-green-500 { background-color: #0072B2; }
+html.modo-daltonismo .text-green-400, html.modo-daltonismo .text-green-300 { color: #56B4E9; }
+html.modo-daltonismo .bg-green-500\/20 { background-color: rgb(0 114 178 / 0.25); }
+html.modo-daltonismo .sem-crit { color: #F28A3C; }
+html.modo-daltonismo .sem-ok { color: #56B4E9; }
+html.modo-daltonismo .sem-warn { color: #F0E442; }
+
 @layer base {
   html, body, #root { height: 100%; }
   body {

@@ -18,10 +18,10 @@ const saludo = () => {
 }
 
 /** Botón grande del menú: un color por tarea, un ícono y una frase que dice qué pasa al tocarlo. */
-function Opcion({ to, icon: Icon, titulo, ayuda, clases, cargando }) {
+function Opcion({ to, icon: Icon, titulo, ayuda, clases, cargando, tour }) {
   if (cargando) return <div className="h-[104px] animate-pulse rounded-3xl bg-slate-200" aria-hidden="true" />
   return (
-    <Link to={to} className={cn('flex min-h-[104px] items-center gap-4 rounded-3xl p-4 shadow-lift transition-transform active:scale-[0.98]', clases)}>
+    <Link to={to} data-tour={tour} className={cn('flex min-h-[104px] items-center gap-4 rounded-3xl p-4 shadow-lift transition-transform active:scale-[0.98]', clases)}>
       <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/25"><Icon className="h-9 w-9" strokeWidth={2.2} /></span>
       <span className="min-w-0 flex-1">
         <span className="t-display block text-[1.7rem] leading-none">{titulo}</span>
@@ -65,16 +65,18 @@ export function HomePage() {
       <div className="space-y-3.5">
         <Opcion
           to="/app/asistencia"
+          tour="pwa-asistencia"
           cargando={cargando}
           icon={entrada ? LogIn : LogOut}
           titulo={entrada ? 'Marcar entrada' : 'Marcar salida'}
           ayuda={ultima ? `${ultima.tipo === TIPOS_MARCA.ENTRADA ? 'Entraste' : 'Saliste'} a las ${horaDe(ultima.fecha)}` : 'Todavía no marcas hoy'}
           clases={entrada ? 'bg-ok text-white' : 'bg-crit text-white'}
         />
-        <Opcion to="/app/hoja-servicio" icon={ClipboardList} titulo="Hoja de servicio" ayuda="Cuenta lo que hiciste hoy" clases="bg-brand-dark text-white" />
-        <Opcion to="/app/retiro" icon={PackageOpen} titulo="Pedir materiales" ayuda="Pide lo que necesitas a Bodega" clases="bg-harvest text-deep" />
+        <Opcion to="/app/hoja-servicio" tour="pwa-hoja" icon={ClipboardList} titulo="Hoja de servicio" ayuda="Cuenta lo que hiciste hoy" clases="bg-brand-dark text-white" />
+        <Opcion to="/app/retiro" tour="pwa-retiro" icon={PackageOpen} titulo="Pedir materiales" ayuda="Pide lo que necesitas a Bodega" clases="bg-harvest text-deep" />
         <Opcion
           to="/app/sync"
+          tour="pwa-sync"
           icon={pendientes.length ? CloudOff : Send}
           titulo="Envíos pendientes"
           ayuda={pendientes.length ? `${pendientes.length} por enviar` : 'Todo enviado'}

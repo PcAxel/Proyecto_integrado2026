@@ -86,7 +86,7 @@ export function ComprasPage() {
         </>} />
       <Tabs value={tab} onChange={setTab} tabs={[{ id: 'facturas', label: 'Facturas', count: facturas.data?.length }, { id: 'notas', label: 'Notas de crédito', count: notas.data?.length }]} />
       {tab === 'facturas' && bloqueadas.length > 0 && (
-        <p role="status" className="rounded-lg border border-crit/30 bg-crit-bg px-4 py-2 text-sm text-crit">
+        <p role="status" data-tour="conciliacion" className="rounded-lg border border-crit/30 bg-crit-bg px-4 py-2 text-sm text-crit">
           <b>{bloqueadas.length} factura{bloqueadas.length === 1 ? '' : 's'} bloqueada{bloqueadas.length === 1 ? '' : 's'} por discrepancia</b> · {formatCLP(retenido)} retenidos (con IVA). Ábrelas para ver qué no coincide.
         </p>
       )}

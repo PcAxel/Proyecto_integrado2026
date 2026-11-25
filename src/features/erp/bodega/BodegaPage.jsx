@@ -41,14 +41,14 @@ export function BodegaPage() {
       <PageHeader title="Bodega y Cardex" subtitle="Inventario derivado del libro de movimientos"
         actions={<div className="flex flex-wrap gap-2">
           {can(rol, 'bodega.recepcionar') && <Button variant="secondary" icon={PackageCheck} onClick={() => setRecepcionando(true)}>Ingresar recepción</Button>}
-          <Button icon={ScanLine} onClick={() => setEscaneando(true)}>Escanear producto</Button>
+          <Button icon={ScanLine} data-tour="bodega-escaner" onClick={() => setEscaneando(true)}>Escanear producto</Button>
         </div>} />
       <Tabs value={tab} onChange={(t) => ir(t)} tabs={[
         { id: 'articulos', label: 'Artículos' },
-        { id: 'cardex', label: 'Cardex' },
+        { id: 'cardex', label: 'Cardex', tour: 'bodega-cardex' },
         { id: 'solicitudes', label: 'Solicitudes de retiro', count: pendientes || undefined },
         { id: 'compra', label: 'Solicitudes de compra' },
-        { id: 'conteo', label: 'Conteo físico', count: conteosPendientes || undefined },
+        { id: 'conteo', label: 'Conteo físico', count: conteosPendientes || undefined, tour: 'bodega-conteo' },
         { id: 'etiquetas', label: 'Etiquetas QR' },
       ]} />
       {tab === 'articulos' && <ArticulosTab key={version} onVerKardex={(id) => ir('cardex', id)} />}

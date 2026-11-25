@@ -1,6 +1,6 @@
 import { cn } from './cn'
 
-/** @param {{tabs: Array<{id:string,label:string,count?:number}>, value:string, onChange:(id:string)=>void}} props */
+/** @param {{tabs: Array<{id:string,label:string,count?:number,tour?:string}>, value:string, onChange:(id:string)=>void}} props */
 export function Tabs({ tabs, value, onChange }) {
   return (
     <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-line-strong/70">
@@ -10,6 +10,7 @@ export function Tabs({ tabs, value, onChange }) {
           <button
             key={t.id}
             role="tab"
+            data-tour={t.tour}
             aria-selected={activa}
             onClick={() => onChange(t.id)}
             className={cn(

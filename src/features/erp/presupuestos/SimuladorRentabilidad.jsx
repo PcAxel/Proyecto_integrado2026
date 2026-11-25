@@ -6,7 +6,7 @@ import { formatPct } from '@/domain/format'
 import { MARGEN_MINIMO, MARGEN_OBJETIVO } from '@/domain/rentabilidad'
 
 const SEM_LABEL = { ROJO: 'Margen crítico', AMBAR: 'Margen aceptable', VERDE: 'Margen saludable' }
-const SEM_COLOR = { ROJO: 'text-[#FF8F86]', AMBAR: 'text-harvest', VERDE: 'text-[#59D69C]' }
+const SEM_COLOR = { ROJO: 'text-[#FF8F86] sem-crit', AMBAR: 'text-harvest sem-warn', VERDE: 'text-[#59D69C] sem-ok' } // sem-*: paleta del Modo Daltonismo
 const BANDAS = [{ hasta: MARGEN_MINIMO, tono: 'crit' }, { hasta: 30, tono: 'warn' }, { hasta: 50, tono: 'ok' }]
 
 function Fila({ label, value, fuerte, tono }) {
@@ -24,7 +24,7 @@ function Fila({ label, value, fuerte, tono }) {
 export function SimuladorRentabilidad({ sim, aprobacion, onAplicarSugerido, editable = true, margenActual, children }) {
   const conVenta = sim.ventaNeto > 0
   return (
-    <aside className="card overflow-hidden xl:sticky xl:top-6" aria-label="Simulador de rentabilidad">
+    <aside data-tour="simulador" className="card overflow-hidden xl:sticky xl:top-6" aria-label="Simulador de rentabilidad">
       <div className="instrument rounded-none px-5 pb-3 pt-4">
         <div className="lattice pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="relative">

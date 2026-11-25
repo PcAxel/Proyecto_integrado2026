@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { cn } from '@/components/ui'
+import { useAccessibility } from '@/context/AccessibilityContext'
 
 const R = 78
 const C = 100
@@ -17,6 +18,9 @@ const TEMAS = {
   claro: { marca: '#C3D0D9', mayor: '#617684', texto: '#12222F', sub: '#51636F', aguja: '#0B2A3C', pista: '#EBF1F5', ok: '#1B8A58', warn: '#E09323', crit: '#C73A30' },
 }
 
+// Modo Daltonismo: azul / amarillo / naranja (Okabe-Ito) en lugar de verde / ámbar / rojo.
+const DALTONISMO = { oscuro: { ok: '#56B4E9', warn: '#F0E442', crit: '#F08232' }, claro: { ok: '#0072B2', warn: '#E69F00', crit: '#D55E00' } }
+
 /**
  * Manómetro: un dial de escala con bandas de color y aguja. Es el instrumento de la interfaz:
  * lee el margen de un presupuesto, la salud del stock o los documentos al día.
@@ -26,7 +30,8 @@ const TEMAS = {
  *   marcas?: number, tema?: 'oscuro'|'claro', className?: string, animar?: boolean}} props
  */
 export function Manometro({ valor, max = 50, bandas = [], texto, etiqueta, marcas = 10, tema = 'oscuro', className, animar = true }) {
-  const t = TEMAS[tema]
+  const { colorBlindMode } = useAccessibility()
+  const t = colorBlindMode ? { ...TEMAS[tema], ...DALTONISMO[tema] } : TEMAS[tema]
   const objetivo = -BARRIDO / 2 + (Math.min(Math.max(valor, 0), max) / max) * BARRIDO
   const reducir = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const [angulo, setAngulo] = useState(animar && !reducir ? -BARRIDO / 2 : objetivo)

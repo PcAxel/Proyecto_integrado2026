@@ -118,8 +118,8 @@ export function OpcionesInclusion({ alineado = 'derecha' }) {
             </section>
             <section aria-labelledby="vision-titulo" className="border-t border-line pt-2">
               <h3 id="vision-titulo" className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Visión</h3>
-              <Interruptor activo={colorBlindMode} onChange={toggleColorBlindMode} icono={Eye} titulo="Modo Daltonismo (Íconos de Estado)"
-                detalle="Los estados llevan además un ícono y un borde con forma propia, para no depender del rojo y el verde." />
+              <Interruptor activo={colorBlindMode} onChange={toggleColorBlindMode} icono={Eye} titulo="Modo Daltonismo (Rojo-Verde: Deuteranopía / Protanopía)"
+                detalle="Cambia el rojo y el verde por azul y naranja (paleta Okabe-Ito) y suma un ícono y un borde con forma propia a cada estado." />
               <div className="mt-1 flex flex-wrap items-center gap-1.5 px-2 pb-1" aria-label="Vista previa de los estados">
                 <StatusBadge type="success" label="Aprobado" />
                 <StatusBadge type="warning" label="Bajo mínimo" />

@@ -356,7 +356,7 @@ export function AsistenteIA({ posicion = 'fijo' }) {
         </section>
       )}
       <button
-        type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto} aria-label={abierto ? 'Cerrar el asistente de IA' : 'Abrir el asistente de IA'}
+        type="button" data-tour="asistente-ia" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto} aria-label={abierto ? 'Cerrar el asistente de IA' : 'Abrir el asistente de IA'}
         className={cn(
           'z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-white shadow-lift transition-transform hover:bg-brand-dark active:scale-95',
           marco ? 'absolute bottom-4 right-4' : 'fixed bottom-5 right-4 sm:right-6', !marco && abierto && 'lg:hidden', // acoplado, el panel ya trae su botón de cerrar

@@ -56,7 +56,7 @@ export function ObrasPage() {
             { titulo: 'Inicio', clave: 'fecha_inicio', tipo: 'fecha' }, { titulo: 'Cierre / estimado', clave: (o) => o.fecha_cierre ?? o.fecha_fin_estimada, tipo: 'fecha' }, { titulo: 'Checks de cierre', clave: (o) => `${o.cierre.checks.filter((c) => c.ok).length}/6` },
             ...(verCostos ? [{ titulo: 'Costo real', clave: (o) => o.costo_real?.total, tipo: 'moneda' }] : []),
           ]} />
-          {can(rol, 'obras.crear') && <Button icon={Plus} onClick={() => navigate('/erp/obras/nueva')}>Nueva obra</Button>}
+          {can(rol, 'obras.crear') && <Button icon={Plus} data-tour="obras-nueva" onClick={() => navigate('/erp/obras/nueva')}>Nueva obra</Button>}
         </>} />
 
       <FranjaEstados

@@ -77,11 +77,11 @@ export function DashboardPage() {
       {veResumenTributario && <ResumenTributario />}
 
       <div className={cn('grid items-start gap-6', conBandeja && 'xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]')}>
-        {conBandeja && (data ? <div data-agent-target="bandeja-tareas"><BandejaTareas tareas={tareas} /></div> : <div className="rounded-xl border border-fyag-ice/15 bg-fyag-panel"><Skeleton rows={5} /></div>)}
+        {conBandeja && (data ? <div data-agent-target="bandeja-tareas" data-tour="bandeja"><BandejaTareas tareas={tareas} /></div> : <div className="rounded-xl border border-fyag-ice/15 bg-fyag-panel"><Skeleton rows={5} /></div>)}
         <section aria-label="Indicadores" data-agent-target="kpi-indicadores">
           <div className={cn('grid grid-cols-2 gap-3 sm:gap-4', conBandeja ? '' : 'lg:grid-cols-3 min-[1900px]:grid-cols-6')}>
             {!data && Array.from({ length: 4 }, (_, i) => <div key={i} className="h-[116px] rounded-xl border border-fyag-ice/15 bg-fyag-panel"><Skeleton rows={2} /></div>)}
-            {visibles.map(({ id, ...t }) => <KpiTile key={id} {...t} animar oscuro />)}
+            {visibles.map(({ id, ...t }) => <KpiTile key={id} {...t} tour={`kpi-${id}`} animar oscuro />)}
           </div>
           {hayMas && (
             <Button variant="ghost" size="sm" className="mt-3" onClick={() => setTodos((v) => !v)} aria-expanded={todos}>
@@ -104,7 +104,7 @@ export function DashboardPage() {
               <ActividadReciente logs={data.actividad} />
             </Card>
           )}
-          <Card oscuro className={cn('lg:col-span-3', data.comparativo || data.actividad ? '2xl:col-span-1' : '2xl:col-span-4')} data-agent-target="alertas-sistema" title="Alertas del sistema" subtitle={data.alertas.length ? `${data.alertas.length} activas` : undefined} icon={Bell}>
+          <Card oscuro className={cn('lg:col-span-3', data.comparativo || data.actividad ? '2xl:col-span-1' : '2xl:col-span-4')} data-agent-target="alertas-sistema" data-tour="alertas" title="Alertas del sistema" subtitle={data.alertas.length ? `${data.alertas.length} activas` : undefined} icon={Bell}>
             {data.alertas.length === 0
               ? <EmptyState icon={CheckCircle2} title="Todo en orden" hint="No hay alertas activas para tu rol." />
               : <ListaAlertas alertas={data.alertas} limite={12} columnas />}

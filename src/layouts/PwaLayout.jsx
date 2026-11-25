@@ -8,6 +8,8 @@ import { PanelApariencia } from '@/components/PanelApariencia'
 import { useApariencia } from '@/hooks/useApariencia'
 import { AsistenteIA } from '@/features/ia/AsistenteIA'
 import { SyncManager } from './SyncManager'
+import { useTour } from '@/features/tour/useTour'
+import { BotonAyudaTour } from '@/features/tour/BotonAyudaTour'
 
 const TITULOS = {
   '/app/asistencia': 'Marcar entrada o salida',
@@ -21,7 +23,7 @@ function Senal() {
   const { online, pendientes, sincronizando } = useSyncStore()
   return (
     <div
-      role="status"
+      role="status" data-tour="pwa-senal"
       className={cn('flex min-h-11 w-full items-center justify-center gap-2 px-4 py-2 text-center text-[15px] font-semibold', online ? 'bg-ok-bg text-ok' : 'bg-harvest-bg text-warn')}
     >
       {online ? <Wifi className="h-5 w-5 shrink-0" /> : <WifiOff className="h-5 w-5 shrink-0" />}
@@ -40,6 +42,7 @@ export function PwaLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const titulo = TITULOS[pathname]
+  const { iniciar: iniciarTour } = useTour(user?.rol)
 
   return (
     // En teléfono ocupa toda la pantalla; en computador se muestra como un teléfono centrado (demostración).
@@ -50,6 +53,7 @@ export function PwaLayout() {
           <BrandMark height={60} />
           <div className="flex items-center gap-2">
           <PanelApariencia nivelDefecto={0} grande />
+          <BotonAyudaTour grande onClick={iniciarTour} />
           <button
             type="button"
             onClick={() => { logout(); navigate('/login', { replace: true }) }}

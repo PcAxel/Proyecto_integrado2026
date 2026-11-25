@@ -20,6 +20,8 @@ import { useAsistenteStore } from '@/stores/asistenteStore'
 import { AsistenteIA } from '@/features/ia/AsistenteIA'
 import { RutaDelMenu } from '@/app/RutaDelMenu'
 import { useBusquedaStore } from '@/stores/busquedaStore'
+import { useTour } from '@/features/tour/useTour'
+import { BotonAyudaTour } from '@/features/tour/BotonAyudaTour'
 
 const esMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform ?? navigator.userAgent)
 
@@ -31,6 +33,7 @@ function BotonBuscar({ onClick }) {
       onClick={onClick}
       aria-label="Abrir búsqueda global"
       data-agent-target="search-input"
+      data-tour="buscar"
       aria-keyshortcuts="Control+K Meta+K"
       className="group flex items-center gap-2.5 rounded-md border border-fyag-ice/15 bg-fyag-deep/20 px-3 py-1.5 text-xs text-fyag-ice transition-colors duration-150 hover:border-fyag-ice/30 md:w-72 lg:w-96"
     >
@@ -51,7 +54,7 @@ function Navegacion({ collapsed, onNavigate, modo = 'riel' }) {
   const mostrarTexto = modo === 'menu' ? '' : collapsed ? 'hidden' : 'hidden xl:inline'
 
   return (
-    <nav className="flex-1 overflow-y-auto px-3 pb-3" aria-label="Principal">
+    <nav data-tour="menu" className="flex-1 overflow-y-auto px-3 pb-3" aria-label="Principal">
       {grupos.map((grupo, gi) => (
         <div key={grupo} className={gi === 0 ? 'pt-1' : 'pt-4'}>
           {grupo !== 'Inicio' && (
@@ -66,6 +69,7 @@ function Navegacion({ collapsed, onNavigate, modo = 'riel' }) {
                 <NavLink
                   to={to}
                   end={end}
+                  data-tour={`nav-${to === '/erp' ? 'inicio' : to.split('/').pop()}`}
                   data-agent-target={`menu-${to === '/erp' ? 'inicio' : to.split('/').pop()}`}
                   onClick={onNavigate}
                   title={modo === 'riel' ? label : undefined}
@@ -161,6 +165,7 @@ export function ErpLayout() {
   // Día/noche, paleta y tamaño de letra: se recuerdan por persona; el ERP empieza oscuro mientras no elija otra cosa.
   useApariencia(user.id, 100)
   const soloLectura = user.rolApi === 'AUDITOR'
+  const { iniciar: iniciarTour } = useTour(user.rol)
 
   // Ctrl+K (Windows/Linux) o ⌘K (Mac) abren y cierran la búsqueda desde cualquier pantalla del ERP.
   useEffect(() => {
@@ -206,9 +211,10 @@ export function ErpLayout() {
                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />Modo lectura
               </span>
             )}
-            <NotificacionesBell />
+            <div data-tour="campanita"><NotificacionesBell /></div>
             <PanelApariencia nivelDefecto={100} />
             <OpcionesInclusion />
+            <BotonAyudaTour onClick={iniciarTour} />
             <div className="flex items-center gap-2 sm:hidden"><Avatar nombre={user.nombre} rol={user.rol} size="sm" /></div>
           </div>
         </header>
