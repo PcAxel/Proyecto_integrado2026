@@ -36,3 +36,4 @@ class MovimientoCardex(models.Model):
 
     class Meta:
         ordering = ['-created_at', '-id']
+        indexes = [models.Index(fields=['articulo', '-created_at'], name='cardex_art_fecha_idx')]  # el Cardex de un artículo, del más reciente al más antiguo, sin paso Sort
