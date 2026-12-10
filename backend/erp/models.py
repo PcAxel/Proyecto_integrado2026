@@ -21,3 +21,21 @@ class Registro(models.Model):
 
     def fila(self):
         return {**self.datos, 'id': self.rid}
+
+
+# Vistas del panel /admin/ sobre las tablas del ERP. Son proxies de Registro: no crean tablas ni columnas,
+# solo dan a cada tabla lógica su propia entrada (de solo lectura) en el admin. El filtro por tabla vive en erp/admin.py.
+def _vista(nombre, singular, plural):
+    meta = type('Meta', (), {'proxy': True, 'verbose_name': singular, 'verbose_name_plural': plural})
+    return type(nombre, (Registro,), {'__module__': __name__, 'Meta': meta})
+
+
+Articulo = _vista('Articulo', 'artículo', 'artículos')
+MovimientoCardex = _vista('MovimientoCardex', 'movimiento del Cardex', 'movimientos del Cardex')
+RecepcionBodega = _vista('RecepcionBodega', 'recepción de bodega', 'recepciones de bodega')
+Obra = _vista('Obra', 'obra', 'obras')
+Presupuesto = _vista('Presupuesto', 'presupuesto', 'presupuestos')
+OrdenCompra = _vista('OrdenCompra', 'orden de compra', 'órdenes de compra')
+FacturaCompra = _vista('FacturaCompra', 'factura de compra', 'facturas de compra')
+HojaServicio = _vista('HojaServicio', 'hoja de servicio', 'hojas de servicio')
+LogAuditoria = _vista('LogAuditoria', 'evento de auditoría', 'log de auditoría')

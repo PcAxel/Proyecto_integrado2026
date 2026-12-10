@@ -7,3 +7,6 @@ dist
 .env.*
 !.env.example
 !.env.prod.example
+
+# Consultas SQL locales para la defensa (solo en este equipo)
+consultas_defensa.sql
