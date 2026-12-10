@@ -43,8 +43,10 @@ import { ROLES_ERP } from '@/domain/rolesApi'
 /**
  * Todas las rutas cuelgan de AppGate: sin servidor no hay pantalla alguna.
  * /erp para todos los roles de oficina (Gerencia, Finanzas, Operaciones, RRHH, Super Admin, Comercial y Auditor); /app solo para el Técnico (el servidor valida igual cada llamada).
+ * Única excepción: /demo (QR del tríptico) queda FUERA de AppGate, sin login y sin API: solo datos de ejemplo en el navegador.
  */
 export const router = createBrowserRouter([
+  { path: '/demo', lazy: () => import('@/features/demo/DemoPage').then((m) => ({ Component: m.DemoPage })) },
   {
     element: <AppGate />,
     children: [
