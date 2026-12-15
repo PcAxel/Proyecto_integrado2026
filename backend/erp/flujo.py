@@ -55,3 +55,23 @@ def avisar_presupuesto_por_aprobar(presupuesto, remitente=None):
         destino = destino.exclude(pk=remitente.pk)
     titulo = presupuesto.get('titulo') or 'sin título'
     return notificar(destino, f"Presupuesto {presupuesto['id']} ({titulo}) enviado a aprobación. Espera tu revisión.", Notification.Tipo.GENERAL)
+
+
+def avisar_presupuesto_resuelto(presupuesto, aprobado, resolutor, motivo=''):
+    """Aviso a quien envió el presupuesto a aprobación: Finanzas o la Gerencia lo aprobó o lo rechazó (con el motivo).
+    Los enviados antes de guardar `enviado_por` avisan a todo Operaciones. Nunca avisa a quien lo resolvió."""
+    from accounts.models import CustomUser, Role
+    from notificaciones.models import Notification, notificar
+    autor = str(presupuesto.get('enviado_por') or '')
+    if autor.startswith('U-') and autor[2:].isdigit():
+        destino = CustomUser.objects.filter(pk=int(autor[2:]), is_active=True)
+    else:
+        destino = CustomUser.objects.filter(role=Role.OPERACIONES, is_active=True)
+    destino = destino.exclude(pk=resolutor.pk)
+    titulo = presupuesto.get('titulo') or 'sin título'
+    quien = 'Gerencia' if resolutor.role == Role.ADMIN else 'Finanzas'
+    if aprobado:
+        mensaje = f"{quien} aprobó el presupuesto {presupuesto['id']} ({titulo}). Ya puedes crear la obra."
+    else:
+        mensaje = f"{quien} rechazó el presupuesto {presupuesto['id']} ({titulo}): {motivo}"
+    return notificar(destino, mensaje, Notification.Tipo.GENERAL)

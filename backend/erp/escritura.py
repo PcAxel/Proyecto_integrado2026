@@ -20,7 +20,7 @@ CAMPOS_EDITABLES = {
     'articulos': {'nombre', 'categoria', 'unidad', 'costo_unitario', 'stock_minimo', 'stock_minimo_critico', 'stock_maximo', 'proveedor_id', 'activo'},
 }
 # Campos de un presupuesto que solo fija el servidor
-PRESUPUESTO_SERVIDOR = {'id', 'estado', 'aprobado_por', 'fecha', 'motivo_rechazo'}
+PRESUPUESTO_SERVIDOR = {'id', 'estado', 'aprobado_por', 'fecha', 'motivo_rechazo', 'enviado_por'}
 # Quién puede crear cada tipo de movimiento del Cardex (segregación de funciones sobre el stock).
 PERMISO_POR_MOVIMIENTO = {
     reglas.ENTRADA: ('compras.registrar',), reglas.SALIDA: ('cardex.crear',), reglas.REVERSA: ('cardex.reversar',),
@@ -525,16 +525,18 @@ class Lote:
         if a['estado'] == 'BORRADOR' and nuevo == 'ENVIADO':
             self.exigir_permiso('presupuestos.crear')
             flujo.avisar_presupuesto_por_aprobar(a, self.user)
-            return {'estado': 'ENVIADO'}
+            return {'estado': 'ENVIADO', 'enviado_por': uid(self.user)}  # a quien avisar cuando Finanzas lo resuelva
         exigir(a['estado'] == 'ENVIADO' and nuevo in ('APROBADO', 'RECHAZADO'), 'Transición de estado inválida.', 409, 'estado_invalido')
         self.exigir_permiso('presupuestos.aprobar')
         if nuevo == 'APROBADO':
             sim = dom.simular_rentabilidad(a)
             exigir(not (sim['bajo_minimo'] and self.user.role != 'ADMIN'),
                    f'Margen bajo {dom.MARGEN_MINIMO} %: requiere aprobación de Gerencia.', 403, 'permission_denied')
+            flujo.avisar_presupuesto_resuelto(a, aprobado=True, resolutor=self.user)
             return {'estado': 'APROBADO', 'aprobado_por': uid(self.user)}
         motivo = str(c.get('motivo_rechazo') or '').strip()
         exigir(motivo, 'Debe indicar el motivo.')
+        flujo.avisar_presupuesto_resuelto(a, aprobado=False, resolutor=self.user, motivo=motivo)
         return {'estado': 'RECHAZADO', 'motivo_rechazo': motivo}
 
     def _delegar_a_terreno(self, a, c):

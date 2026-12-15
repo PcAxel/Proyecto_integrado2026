@@ -48,6 +48,31 @@ class PresupuestoTests(Negocio):
         self.assertEqual({n.usuario_destino.role for n in avisos}, {'FINANZAS', 'ADMIN'})
         self.assertTrue(all('enviado a aprobación' in n.mensaje and not n.leida for n in avisos))
 
+    def test_aprobar_o_rechazar_avisa_a_quien_lo_envio(self):
+        from notificaciones.models import Notification
+        self.nuevo(adicionales=[{'monto': 700}])  # margen 30 %
+        self.parchar('OPERACIONES', 'presupuestos', 'PRE-0001', {'estado': 'ENVIADO', 'enviado_por': 'U-999'})
+        self.assertEqual(self.datos('presupuestos', 'PRE-0001')['enviado_por'], uid(self.users['OPERACIONES']))  # lo fija el servidor
+        Notification.objects.all().delete()
+        self.assertEqual(self.parchar('FINANZAS', 'presupuestos', 'PRE-0001', {'estado': 'APROBADO'}).status_code, 200)
+        avisos = list(Notification.objects.all())
+        self.assertEqual([n.usuario_destino for n in avisos], [self.users['OPERACIONES']])
+        self.assertIn('Finanzas aprobó el presupuesto PRE-0001', avisos[0].mensaje)
+
+        Registro.objects.filter(tabla='presupuestos', rid='PRE-0001').update(datos={**self.datos('presupuestos', 'PRE-0001'), 'estado': 'ENVIADO'})
+        Notification.objects.all().delete()
+        self.assertEqual(self.parchar('FINANZAS', 'presupuestos', 'PRE-0001', {'estado': 'RECHAZADO', 'motivo_rechazo': 'Precio fuera de mercado'}).status_code, 200)
+        self.assertEqual([n.mensaje for n in Notification.objects.filter(usuario_destino=self.users['OPERACIONES'])],
+                         ['Finanzas rechazó el presupuesto PRE-0001 (%s): Precio fuera de mercado' % self.datos('presupuestos', 'PRE-0001')['titulo']])
+
+    def test_presupuesto_enviado_antes_del_cambio_avisa_a_operaciones(self):
+        from notificaciones.models import Notification
+        self.nuevo(adicionales=[{'monto': 700}])
+        d = self.datos('presupuestos', 'PRE-0001')
+        Registro.objects.filter(tabla='presupuestos', rid='PRE-0001').update(datos={**d, 'estado': 'ENVIADO'})  # sin enviado_por
+        self.assertEqual(self.parchar('FINANZAS', 'presupuestos', 'PRE-0001', {'estado': 'APROBADO'}).status_code, 200)
+        self.assertEqual({n.usuario_destino.role for n in Notification.objects.filter(mensaje__contains='aprobó el presupuesto')}, {'OPERACIONES'})
+
     def test_margen_bajo_solo_lo_aprueba_la_gerencia(self):
         self.nuevo(adicionales=[{'monto': 950}])  # margen 5 %
         self.parchar('FINANZAS', 'presupuestos', 'PRE-0001', {'estado': 'ENVIADO'})
