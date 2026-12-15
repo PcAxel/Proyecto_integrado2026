@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Plus, X, Sparkles, ScanLine } from 'lucide-react'
 import { toast } from 'sonner'
 import { Card, DataTable, Drawer, Button, Modal, NumberField, Textarea, IconButton, Mono } from '@/components/ui'
@@ -103,7 +104,16 @@ export function SolicitudesCompraTab() {
   const [solicitudes, ordenes] = data ?? [[], []]
   const [sel, setSel] = useState(null)
   const [nueva, setNueva] = useState(false)
+  const [params, setParams] = useSearchParams()
   const actual = sel && solicitudes.find((s) => s.id === sel)
+
+  // `?solicitud=SC-0001` (llega desde la campanita): abre esa solicitud y deja la URL solo con la pestaña.
+  const pedida = params.get('solicitud')
+  useEffect(() => {
+    if (!pedida || !data) return
+    if (solicitudes.some((s) => s.id === pedida)) setSel(pedida)
+    setParams({ tab: 'compra' }, { replace: true })
+  }, [pedida, data]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const columns = [
     { key: 'id', header: 'Código', mono: true },

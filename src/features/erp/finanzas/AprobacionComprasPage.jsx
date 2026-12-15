@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { CheckCircle2, XCircle, ClipboardList, Clock, FileText } from 'lucide-react'
 import { PageHeader, Card, DataTable, Drawer, Button, ConfirmDialog, Modal, Textarea, KpiTile, Mono } from '@/components/ui'
 import { EstadoSolicitudBadge, MoneyCell } from '@/components/domain'
@@ -20,7 +21,17 @@ export function AprobacionComprasPage() {
   const [confirmar, setConfirmar] = useState(false)
   const [rechazo, setRechazo] = useState(null)
   const [trabajando, setTrabajando] = useState(false)
+  const [params, setParams] = useSearchParams()
   const actual = sel && solicitudes.find((s) => s.id === sel)
+
+  // `?solicitud=SC-0001` (llega desde la campanita): abre esa solicitud; si ya se resolvió, muestra también las resueltas.
+  const pedida = params.get('solicitud')
+  useEffect(() => {
+    if (!pedida || !data) return
+    const s = solicitudes.find((x) => x.id === pedida)
+    if (s) { setSel(s.id); if (s.estado !== 'PENDIENTE') setSoloPendientes(false) }
+    setParams({}, { replace: true })
+  }, [pedida, data]) // eslint-disable-line react-hooks/exhaustive-deps
   const pendientes = solicitudes.filter((s) => s.estado === 'PENDIENTE')
   const filas = soloPendientes ? pendientes : solicitudes
   const proveedores = actual ? new Set(actual.items.map((i) => i.proveedor)) : new Set()

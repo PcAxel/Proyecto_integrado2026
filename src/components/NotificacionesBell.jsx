@@ -4,15 +4,15 @@ import { Bell, BellOff } from 'lucide-react'
 import { cn } from '@/components/ui'
 import { notificacionesService } from '@/services'
 import { formatFechaHora } from '@/domain/format'
-import { can } from '@/domain/rbac'
+import { destinoAviso } from '@/domain/notificaciones'
 import { useAuthStore } from '@/stores/authStore'
 
 const CADA_MS = 45_000
-const OBRA = /\bOB-\d{1,6}\b/
 
 /**
  * Campanita de avisos del flujo (p. ej. «Auditoría OK. Lista para facturar»). Muestra un punto rojo con la cantidad sin leer y, al abrirla,
- * lista los avisos y los marca como leídos. Consulta al servidor cada 45 s mientras la pestaña está visible.
+ * lista los avisos y los marca como leídos. Cada aviso lleva directo a su operación (presupuesto, solicitud de compra, obra) si el rol puede abrirla.
+ * Consulta al servidor cada 45 s mientras la pestaña está visible.
  */
 export function NotificacionesBell() {
   const navigate = useNavigate()
@@ -59,11 +59,10 @@ export function NotificacionesBell() {
   }
 
   const ir = (a) => {
-    const obra = OBRA.exec(a.mensaje)?.[0]
-    if (!obra) return
+    const destino = destinoAviso(a, rol)
+    if (!destino) return
     setAbierta(false)
-    // Un aviso de «lista para facturar» lleva a la tarjeta de facturación, solo para quien puede emitir.
-    navigate(a.tipo === 'FACTURACION_LISTA' && can(rol, 'facturacion.emitir') ? `/erp/obras/${obra}?facturar=1` : `/erp/obras/${obra}`)
+    navigate(destino)
   }
 
   return (
@@ -89,13 +88,13 @@ export function NotificacionesBell() {
             <ul className="max-h-80 divide-y divide-line overflow-y-auto">
               {avisos.map((a) => {
                 const nuevo = nuevos.has(a.id)
-                const enlace = OBRA.test(a.mensaje)
+                const enlace = Boolean(destinoAviso(a, rol))
                 return (
                   <li key={a.id} role="none">
                     <button type="button" role="menuitem" onClick={() => ir(a)} disabled={!enlace}
                       className={cn('flex w-full flex-col items-start gap-1 px-4 py-3 text-left text-sm transition-colors', nuevo ? 'bg-brand-tint/60' : '', enlace ? 'hover:bg-brand-tint/40' : 'cursor-default')}>
                       <span className={cn('text-ink', nuevo && 'font-semibold')}>{a.mensaje}</span>
-                      <span className="text-xs text-ink-faint">{formatFechaHora(a.fecha_creacion)}{nuevo ? ' · nuevo' : ''}</span>
+                      <span className="text-xs text-ink-faint">{formatFechaHora(a.fecha_creacion)}{nuevo ? ' · nuevo' : ''}{enlace && <span className="font-medium text-brand"> · Ir a la operación →</span>}</span>
                     </button>
                   </li>
                 )
